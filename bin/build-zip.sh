@@ -44,11 +44,6 @@ done < <(
 		| sed 's|^\./||'
 )
 
-# Temporary: include test.MD so the CI ZIP check can be proven to fail.
-if [ -f "$ROOT/test.MD" ]; then
-	cp -a "$ROOT/test.MD" "$DEST/test.MD"
-fi
-
 # Recréer le ZIP : zip -r conserve les anciens fichiers d’une archive existante.
 rm -f "$ROOT/artifacts/oli-duplicate-post-${VERSION}.zip"
 
@@ -59,6 +54,17 @@ rm -f "$ROOT/artifacts/oli-duplicate-post-${VERSION}.zip"
 
 cp -f "$ROOT/artifacts/oli-duplicate-post-${VERSION}.zip" "$ROOT/artifacts/oli-duplicate-post.zip"
 rm -rf "$STAGE"
+
+# Vérifier l'absence de fichiers Markdown dans le ZIP distribué.
+python3 - "$ROOT/artifacts/oli-duplicate-post.zip" <<'ENDPY'
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    markdown = [n for n in archive.namelist() if n.lower().endswith(('.md', '.markdown'))]
+if markdown:
+    for name in markdown:
+        print('ERREUR : le ZIP de distribution contient ' + name, file=sys.stderr)
+    sys.exit(1)
+ENDPY
 
 echo "Built artifacts/oli-duplicate-post-${VERSION}.zip"
 echo "Copied artifacts/oli-duplicate-post.zip"
