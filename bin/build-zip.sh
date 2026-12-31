@@ -44,6 +44,9 @@ done < <(
 		| sed 's|^\./||'
 )
 
+# Recréer le ZIP : zip -r conserve les anciens fichiers d’une archive existante.
+rm -f "$ROOT/artifacts/oli-duplicate-post-${VERSION}.zip"
+
 (
 	cd "$STAGE"
 	zip -r "$ROOT/artifacts/oli-duplicate-post-${VERSION}.zip" oli-duplicate-post >/dev/null
