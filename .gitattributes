@@ -15,3 +15,7 @@
 # Aucun fichier Markdown dans le paquet de distribution.
 *.md export-ignore
 *.markdown export-ignore
+*.MD export-ignore
+*.Md export-ignore
+*.mD export-ignore
+*.MARKDOWN export-ignore

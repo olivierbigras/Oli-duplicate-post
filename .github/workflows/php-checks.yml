@@ -126,6 +126,32 @@ jobs:
         sudo apt-get update -qq
         sudo apt-get install -y -qq zip unzip
         bash bin/build-zip.sh
+
+    - name: Vérifier absence de fichiers Markdown dans le ZIP
+      run: |
+        python3 - <<'PY'
+        import os
+        import sys
+        import zipfile
+
+        zip_path = "artifacts/oli-duplicate-post.zip"
+        if not os.path.isfile(zip_path):
+            print("::error::ZIP de distribution introuvable : " + zip_path)
+            sys.exit(1)
+
+        found = False
+        with zipfile.ZipFile(zip_path) as archive:
+            for name in archive.namelist():
+                lowered = name.lower()
+                if lowered.endswith(".md") or lowered.endswith(".markdown"):
+                    print("::error::" + name)
+                    found = True
+        if found:
+            sys.exit(1)
+        PY
+
+    - name: Unpack plugin for Plugin Check
+      run: |
         rm -rf plugin-export
         unzip -q artifacts/oli-duplicate-post.zip -d plugin-export
 
