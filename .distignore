@@ -18,3 +18,7 @@ artifacts
 README.md
 .phpunit.result.cache
 *.zip
+
+# Aucun fichier Markdown dans le paquet de distribution.
+*.md
+*.markdown
